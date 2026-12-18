@@ -71,50 +71,74 @@ Flask API Gateway (encrypt_service.py)
 vendored so the service needs no Node toolchain at runtime. The source clone is **not** part
 of this repository.
 
-**Upstream ships `src/lib-public/i18n/lang/en.json` filled with `ExampleText` placeholders** —
-there is no official English wording for KSeF field labels. This project maintains its own
-translation in `pdf-generator/i18n/en.json`, reviewed and corrected by a consultant. Building
-from a clean upstream checkout without reapplying it produces PDFs whose every English label
-reads `ExampleText`, and nothing fails loudly when that happens.
+**Upstream ships its English translation filled with `ExampleText` placeholders** - there is
+no official English wording for KSeF field labels. This project maintains its own
+translation in `pdf-generator/i18n/en.json`, reviewed and corrected by a consultant.
+Building from a clean upstream checkout without reapplying it produces PDFs whose every
+English label reads `ExampleText`, and nothing fails loudly when that happens.
+
+Since upstream 1.1.54 the translations are TypeScript modules (`en.ts`, `pl.ts`), not JSON -
+copying `en.json` into `src/lib-public/i18n/lang/` now leaves a file nothing imports, and the
+build silently falls back to the placeholders. `pdf-generator/i18n/build-en-ts.py` renders
+our JSON into the `en.ts` the build actually reads. It refuses to write anything unless the
+key set matches `pl.ts` exactly, no value is still `ExampleText`, and every label mirrors
+PL's leading and trailing whitespace - so a translation gap stops the build instead of
+reaching a PDF.
 
 ```bash
 git clone https://github.com/CIRFMF/ksef-pdf-generator
 cd ksef-pdf-generator && git checkout <tag>
 
-# Reapply the maintained EN translation — do not skip this.
-cp ../pdf-generator/i18n/en.json src/lib-public/i18n/lang/en.json
+# Reapply the maintained EN translation - do not skip this.
+# Reads pl.ts from this checkout, so it validates against the version being built.
+# Needs Node >= 22.6 on the build host for --experimental-strip-types; the runtime
+# image is unaffected, it ships only the built bundle.
+python3 ../pdf-generator/i18n/build-en-ts.py .
 
-npm ci && npm run build
+npm ci
+npx tsc --noEmit   # vite does not type-check; this is what proves en.ts matches pl.ts
+npm run build
+
+# Remove the old build first: a stale tree leaves orphan declaration files behind
+# (1.1.54 dropped en.json.d.ts and pl.json.d.ts, which a plain copy would preserve).
+rm -rf ../pdf-generator/dist
 cp -r dist ../pdf-generator/dist
 ```
+
+If the script reports keys upstream added, translate them in `pdf-generator/i18n/en.json`
+and run it again. Upstream `pl.ts` is the authoritative key set and the script compares against
+it, so a renamed key surfaces as one removal plus one addition rather than as a silent
+fallback. The emitted file follows `en.json`'s own key order, which TypeScript does not care
+about.
 
 Verify before committing the result:
 
 ```bash
 # Must print 0. Anything else means the translation was not applied.
 grep -c ExampleText pdf-generator/dist/ksef-fe-invoice-converter.js
+
+# Must print the tag just built.
+grep -oE '"1\.1\.[0-9]+"' pdf-generator/dist/ksef-fe-invoice-converter.js | sort -u
 ```
 
-If upstream adds translation keys, reconcile them into `pdf-generator/i18n/en.json` rather
-than taking the upstream file: a key missing from our file makes i18next fall back to
-printing the key itself. Upstream `pl.json` is the authoritative key set — it is a strict
-superset of `en.json`, whose key names also carry typos (`taxInclusiveAmount ` with a
-trailing space, `registration.Identifier` capitalised). List what needs translating with:
+A zero `ExampleText` count does not by itself prove the English build is correct - a silent
+fallback to Polish also scores zero. Render one invoice in each language and read them:
 
 ```bash
-python3 - <<'EOF'
-import json
-def flat(o, p=''):
-    for k, v in o.items():
-        n = f'{p}.{k}' if p else k
-        yield from flat(v, n) if isinstance(v, dict) else [(n, v)]
-ours = dict(flat(json.load(open('pdf-generator/i18n/en.json'))))
-theirs = dict(flat(json.load(open('ksef-pdf-generator/src/lib-public/i18n/lang/pl.json'))))
-for k in sorted(set(theirs) - set(ours)):
-    print(k, '|', theirs[k])
-EOF
+printf '%s' "$(python3 -c "
+import json,sys
+json.dump({'xmlContent': open('ksef-pdf-generator/assets/invoice.xml').read(),
+           'language': 'en', 'additionalData': {}}, sys.stdout)")" \
+  | node pdf_generator_bridge.mjs \
+  | python3 -c "import json,sys,base64; sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)['base64']))" \
+  > /tmp/en.pdf
+pdftotext -layout /tmp/en.pdf - | head -20
 ```
 
+The English invoice must show `National System e-Invoices`, `Seller` and `Buyer`, and no
+Polish labels. Finally, run the rendering path inside the container image, on the Node
+version that actually ships (Node 20, not the host's) and with `docker run --network none`,
+which also re-confirms that PDF rendering needs no outbound connection.
 ## Cryptographic Specifications
 
 | Operation | Algorithm |

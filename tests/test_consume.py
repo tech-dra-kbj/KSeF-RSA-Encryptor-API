@@ -4,6 +4,10 @@ import os
 
 import pytest
 
+pytestmark = pytest.mark.skip(
+    reason="/consume is disabled in encrypt_service.create_app pending further development"
+)
+
 import core.config as config
 import core.database as database
 import encrypt_service

@@ -22,7 +22,7 @@ def test_line_wrapping_is_tolerated(wrapped):
 def test_garbage_is_rejected_not_silently_truncated(garbage):
     """
     The bare b64decode default drops characters outside the alphabet, so corrupt input
-    decodes to something shorter — or to nothing — and the request succeeds. /encrypt
+    decodes to something shorter, or to nothing, and the request succeeds. /encrypt
     used to return 200 having encrypted zero bytes.
     """
     with pytest.raises(Base64Error):

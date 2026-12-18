@@ -4,15 +4,14 @@ info:
   description: |
     REST API supporting integration with KSeF (Krajowy System e-Faktur).
 
-    1) **/encrypt** – RSAES-OAEP (MGF1 + SHA-256) encryption using a KSeF public certificate.
-    2) **/sign_link** – KSeF offline QR verification link signing (RSA-PSS or ECDSA P-256).
-    3) **/sign_xml** – XAdES enveloped XML signing (RSA-SHA256 or ECDSA-SHA256).
-    4) **/generatePDF** – Invoice PDF visualization from XML.
-    5) **/get_pub_cert** – Generate or retrieve an active RSA keypair and X.509 certificate for a given SID.
-    6) **/consume** – Secure encrypted RPC tunnel (CMS + AES-256-CBC).
+    1) **/encrypt** - RSAES-OAEP (MGF1 + SHA-256) encryption using a KSeF public certificate.
+    2) **/sign_link** - KSeF offline QR verification link signing (RSA-PSS or ECDSA P-256).
+    3) **/sign_xml** - XAdES enveloped XML signing (RSA-SHA256 or ECDSA-SHA256).
+    4) **/generatePDF** - Invoice PDF visualization from XML.
+    5) **/get_pub_cert** - Generate or retrieve an active RSA keypair and X.509 certificate for a given SID.
 
     All binary inputs and outputs are passed as Base64-encoded strings in JSON.
-  version: "1.4.0"
+  version: "1.4.1"
   contact:
     name: KBJ DRA
     url: https://github.com/tech-dra-kbj
@@ -60,7 +59,7 @@ paths:
                 type: boolean
                 example: true
                 default: true
-                description: Compatibility flag — result is always returned as Base64
+                description: Compatibility flag; result is always returned as Base64
       responses:
         200:
           description: Data encrypted successfully
@@ -131,8 +130,8 @@ paths:
         `qr-demo.ksef.mf.gov.pl/certificate/Nip/1111111111/1111111111/01ABC.../HASH...`
 
         **Algorithms:**
-        - `rsa_pss` – RSASSA-PSS, SHA-256, MGF1(SHA-256), salt=32 (min. 2048-bit key)
-        - `ecdsa_p256` – ECDSA (P-256 / secp256r1) + SHA-256, signature encoded as:
+        - `rsa_pss` - RSASSA-PSS, SHA-256, MGF1(SHA-256), salt=32 (min. 2048-bit key)
+        - `ecdsa_p256` - ECDSA (P-256 / secp256r1) + SHA-256, signature encoded as:
           - `p1363` (recommended): R||S, 32 bytes each (64 bytes total)
           - `der`: ASN.1 DER SEQUENCE
 
@@ -166,13 +165,13 @@ paths:
                 example: "LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVktLS0tLQ=="
               key_password_b64:
                 type: string
-                description: Private key password – Base64(UTF-8). Optional. Takes precedence over key_password.
+                description: Private key password - Base64(UTF-8). Optional. Takes precedence over key_password.
                 example: "emFxMUBXU1hjZGUzJFJGVg=="
               key_password:
                 type: string
                 description: >
                   Private key password as plain UTF-8 text. Optional, and only accepted by this
-                  endpoint — /sign_xml takes key_password_b64 exclusively. Used only when
+                  endpoint; /sign_xml takes key_password_b64 exclusively. Used only when
                   key_password_b64 is absent; prefer the Base64 form.
                 example: "zaq1@WSXcde3$RFV"
               alg:
@@ -228,8 +227,8 @@ paths:
         Input is passed exclusively as Base64.
 
         **Algorithm selection (`alg`):**
-        - `rsa_sha256` – when the private key is RSA
-        - `ecdsa_sha256` – when the private key is EC (P-256 / secp256r1 enforced)
+        - `rsa_sha256` - when the private key is RSA
+        - `ecdsa_sha256` - when the private key is EC (P-256 / secp256r1 enforced)
 
         Returns the signed XML document as `signed_xml_b64` (Base64).
       tags:
@@ -260,7 +259,7 @@ paths:
                 example: "LS0tLS1CRUdJTiBFTkNSWVBURUQgUFJJVkFURSBLRVktLS0tLQ=="
               key_password_b64:
                 type: string
-                description: Private key password – Base64(UTF-8). Optional.
+                description: Private key password - Base64(UTF-8). Optional.
                 example: "emFxMUBXU1hjZGUzJFJGVg=="
               alg:
                 type: string
@@ -300,7 +299,7 @@ paths:
       summary: Generate invoice PDF from XML
       operationId: generate_pdf
       description: |
-        Generates a PDF visualization of an invoice from XML (FA(1), FA(2), FA(3), FA_RR).
+        Generates a PDF visualization of an invoice from XML (FA(1), FA(2), FA(3), FA_RR, PEF).
 
         - Input: XML passed as Base64 in `xml_b64`
         - Default response: JSON with `pdf_b64`
@@ -309,10 +308,10 @@ paths:
         > **Note:** the Ministry publishes no official English wording for KSeF invoice
         > field labels, so `language: en` uses this project's own translation, reviewed and
         > corrected by a consultant. It is maintained in `pdf-generator/i18n/en.json` and
-        > must be reapplied whenever the PDF generator is rebuilt — upstream ships the file
+        > must be reapplied whenever the PDF generator is rebuilt, because upstream ships the file
         > filled with `ExampleText` placeholders.
 
-        Example (curl + jq — recommended):
+        Example (curl + jq, recommended):
 
                 curl -X POST http://localhost:5000/generatePDF \
                   -H "Content-Type: application/json" \
@@ -415,30 +414,30 @@ paths:
 
             Request validation (21xx):
 
-            * `2100` – body is not a JSON object
-            * `2101` – body is not valid JSON
-            * `2102` – `xml_b64` missing, empty, or not a string
-            * `2103` – `xml_b64` is not valid Base64
-            * `2104` – decoded bytes are not UTF-8 text
-            * `2105` – `response_type` is neither `base64` nor `binary`
-            * `2106` – `additional_data` is not an object
-            * `2107` – `additional_data.language` is neither `pl` nor `en`
+            * `2100` - body is not a JSON object
+            * `2101` - body is not valid JSON
+            * `2102` - `xml_b64` missing, empty, or not a string
+            * `2103` - `xml_b64` is not valid Base64
+            * `2104` - decoded bytes are not UTF-8 text
+            * `2105` - `response_type` is neither `base64` nor `binary`
+            * `2106` - `additional_data` is not an object
+            * `2107` - `additional_data.language` is neither `pl` nor `en`
 
             XML payload (22xx):
 
-            * `2200` – decoded content holds no XML
-            * `2201` – XML is not well-formed
-            * `2202` – XML is not a recognised KSeF invoice document
+            * `2200` - decoded content holds no XML
+            * `2201` - XML is not well-formed
+            * `2202` - XML is not a recognised KSeF invoice document
           schema:
             $ref: '#/definitions/PdfError'
         500:
           description: |
             The service could not complete the request. Retrying may succeed.
 
-            * `2301` – Node.js runtime unavailable
-            * `2302` – generator returned an unreadable response
-            * `2303` – generator returned empty output
-            * `2399` – unexpected error, including generator failures that could not
+            * `2301` - Node.js runtime unavailable
+            * `2302` - generator returned an unreadable response
+            * `2303` - generator returned empty output
+            * `2399` - unexpected error, including generator failures that could not
               be attributed to the payload
           schema:
             $ref: '#/definitions/PdfError'
@@ -447,7 +446,7 @@ paths:
             Generation exceeded `KSEF_PDF_TIMEOUT_SECONDS` (60 s by default).
             Safe to retry.
 
-            * `2300` – generator timeout
+            * `2300` - generator timeout
           schema:
             $ref: '#/definitions/PdfError'
 
@@ -475,7 +474,7 @@ paths:
                 example: "KSeF Integration API"
               version:
                 type: string
-                example: "1.4.0"
+                example: "1.4.1"
 
   /get_pub_cert:
     post:
@@ -498,7 +497,7 @@ paths:
             properties:
               sid:
                 type: string
-                description: "System ID — pattern: ^[A-Z0-9]{6}$"
+                description: "System ID, pattern: ^[A-Z0-9]{6}$"
                 example: "SYS123"
       responses:
         200:
@@ -535,113 +534,115 @@ paths:
                 type: string
                 example: "Unexpected error: ..."
 
-  /consume:
-    post:
-      summary: Secure encrypted RPC tunnel (CMS + AES-256-CBC)
-      description: |
-        Accepts an encrypted payload wrapped in a CMS EnvelopedData structure (RFC 5652).
-        Unwraps the AES key using the internal private key for the given SID,
-        decrypts the payload with AES-256-CBC, dispatches the inner request, and returns the
-        result as plaintext or encrypted with the client's certificate.
+  # /consume is temporarily disabled in the service pending further development.
+  # The specification below is kept verbatim so re-enabling only means uncommenting it.
+  #/consume:
+  #  post:
+  #    summary: Secure encrypted RPC tunnel (CMS + AES-256-CBC)
+  #    description: |
+  #      Accepts an encrypted payload wrapped in a CMS EnvelopedData structure (RFC 5652).
+  #      Unwraps the AES key using the internal private key for the given SID,
+  #      decrypts the payload with AES-256-CBC, dispatches the inner request, and returns the
+  #      result as plaintext or encrypted with the client's certificate.
 
-        **Payload wrapping flow:**
-        ```
-        [JSON plaintext] → AES-256-CBC (random key + IV)
-          ├── AES key wrapped in CMS EnvelopedData using the SID certificate
-          └── enc_key_b64 + iv_b64 + ciphertext_b64 sent in request
-        ```
+  #      **Payload wrapping flow:**
+  #      ```
+  #      [JSON plaintext] → AES-256-CBC (random key + IV)
+  #        ├── AES key wrapped in CMS EnvelopedData using the SID certificate
+  #        └── enc_key_b64 + iv_b64 + ciphertext_b64 sent in request
+  #      ```
 
-        **Structure of the encrypted plaintext.** Build this JSON object before encrypting;
-        it is what `ciphertext_b64` must decrypt to:
-        ```json
-        {
-          "target": "/encrypt",
-          "payload": {
-            "data_b64": "<Base64 of the data to encrypt>",
-            "cert_b64": "<KSeF certificate, Base64 DER or PEM>"
-          }
-        }
-        ```
-        `target` selects the operation to run. **`/encrypt` is currently the only supported
-        value** — anything else fails with `Dispatch error: Unknown target: ...`. `payload`
-        carries that operation's own fields; for `/encrypt` these are the same `data_b64` and
-        `cert_b64` the plain endpoint takes.
+  #      **Structure of the encrypted plaintext.** Build this JSON object before encrypting;
+  #      it is what `ciphertext_b64` must decrypt to:
+  #      ```json
+  #      {
+  #        "target": "/encrypt",
+  #        "payload": {
+  #          "data_b64": "<Base64 of the data to encrypt>",
+  #          "cert_b64": "<KSeF certificate, Base64 DER or PEM>"
+  #        }
+  #      }
+  #      ```
+  #      `target` selects the operation to run. **`/encrypt` is currently the only supported
+  #      value**, anything else fails with `Dispatch error: Unknown target: ...`. `payload`
+  #      carries that operation's own fields; for `/encrypt` these are the same `data_b64` and
+  #      `cert_b64` the plain endpoint takes.
 
-        The decrypted response is the JSON that operation would have returned, for example
-        `{"status":"ok","encrypted_b64":"..."}`.
+  #      The decrypted response is the JSON that operation would have returned, for example
+  #      `{"status":"ok","encrypted_b64":"..."}`.
 
-        Note: the key transport algorithm inside the CMS envelope is RSAES-PKCS1-v1_5,
-        OpenSSL's default for `cms -encrypt`, not RSAES-OAEP.
-      tags:
-        - Key Management
-      parameters:
-        - in: body
-          name: body
-          required: true
-          schema:
-            type: object
-            required:
-              - sid
-              - kid
-              - enc_key_b64
-              - iv_b64
-              - ciphertext_b64
-            properties:
-              sid:
-                type: string
-                example: "SYS123"
-              kid:
-                type: string
-                example: "8d3cfb5b-21fb-4e1b-9fca-5777df50ad6d"
-              enc_key_b64:
-                type: string
-                description: AES key wrapped in CMS EnvelopedData (Base64)
-                example: "MIIByQYJKoZIhvcNAQcDoIIBujCCAbYCAQA..."
-              iv_b64:
-                type: string
-                description: AES-CBC initialization vector (Base64)
-                example: "cGFzc3dvcmQxMjM0NTY3OA=="
-              ciphertext_b64:
-                type: string
-                description: Encrypted payload (Base64)
-                example: "Y2lwaGVydGV4dF9zb21ldGhpbmc="
-              reply_cert_pem_b64:
-                type: string
-                description: Optional client certificate to encrypt the response (Base64 PEM)
-                example: "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t..."
-      responses:
-        200:
-          description: OK — plaintext or encrypted reply
-          schema:
-            type: object
-            properties:
-              status:
-                type: string
-                example: "ok"
-              plaintext_b64:
-                type: string
-                description: Plaintext response (when reply_cert_pem_b64 is not provided)
-                example: "eyJzdGF0dXMiOiJvayJ9"
-              reply:
-                type: object
-                description: Encrypted response (when reply_cert_pem_b64 is provided)
-                properties:
-                  enc_key_b64:
-                    type: string
-                  iv_b64:
-                    type: string
-                  ciphertext_b64:
-                    type: string
-        400:
-          description: Decryption or dispatch error
-        500:
-          description: Internal server error
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                example: "Unexpected error: ..."
+  #      Note: the key transport algorithm inside the CMS envelope is RSAES-PKCS1-v1_5,
+  #      OpenSSL's default for `cms -encrypt`, not RSAES-OAEP.
+  #    tags:
+  #      - Key Management
+  #    parameters:
+  #      - in: body
+  #        name: body
+  #        required: true
+  #        schema:
+  #          type: object
+  #          required:
+  #            - sid
+  #            - kid
+  #            - enc_key_b64
+  #            - iv_b64
+  #            - ciphertext_b64
+  #          properties:
+  #            sid:
+  #              type: string
+  #              example: "SYS123"
+  #            kid:
+  #              type: string
+  #              example: "8d3cfb5b-21fb-4e1b-9fca-5777df50ad6d"
+  #            enc_key_b64:
+  #              type: string
+  #              description: AES key wrapped in CMS EnvelopedData (Base64)
+  #              example: "MIIByQYJKoZIhvcNAQcDoIIBujCCAbYCAQA..."
+  #            iv_b64:
+  #              type: string
+  #              description: AES-CBC initialization vector (Base64)
+  #              example: "cGFzc3dvcmQxMjM0NTY3OA=="
+  #            ciphertext_b64:
+  #              type: string
+  #              description: Encrypted payload (Base64)
+  #              example: "Y2lwaGVydGV4dF9zb21ldGhpbmc="
+  #            reply_cert_pem_b64:
+  #              type: string
+  #              description: Optional client certificate to encrypt the response (Base64 PEM)
+  #              example: "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t..."
+  #    responses:
+  #      200:
+  #        description: OK, plaintext or encrypted reply
+  #        schema:
+  #          type: object
+  #          properties:
+  #            status:
+  #              type: string
+  #              example: "ok"
+  #            plaintext_b64:
+  #              type: string
+  #              description: Plaintext response (when reply_cert_pem_b64 is not provided)
+  #              example: "eyJzdGF0dXMiOiJvayJ9"
+  #            reply:
+  #              type: object
+  #              description: Encrypted response (when reply_cert_pem_b64 is provided)
+  #              properties:
+  #                enc_key_b64:
+  #                  type: string
+  #                iv_b64:
+  #                  type: string
+  #                ciphertext_b64:
+  #                  type: string
+  #      400:
+  #        description: Decryption or dispatch error
+  #      500:
+  #        description: Internal server error
+  #        schema:
+  #          type: object
+  #          properties:
+  #            error:
+  #              type: string
+  #              example: "Unexpected error: ..."
 
   /:
     get:
@@ -658,7 +659,7 @@ paths:
             properties:
               service:
                 type: string
-                example: "KSeF Integration API 1.4.0"
+                example: "KSeF Integration API 1.4.1"
               docs:
                 type: string
                 example: "/apidocs"

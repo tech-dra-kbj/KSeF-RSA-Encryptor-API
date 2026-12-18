@@ -193,3 +193,51 @@ def test_every_error_code_is_documented():
     assert not undocumented, (
         f"Error codes missing from docs/api.md and swaggerapi.yaml: {undocumented}"
     )
+
+
+def test_unexpected_error_does_not_leak_exception_text(client, monkeypatch):
+    """An unexpected exception must not reach the caller; code 2399 identifies it."""
+    import base64
+
+    import routes.pdf as pdf_route
+
+    SECRET = "/srv/secret/path/leaked-internal-detail"
+
+    def boom(*args, **kwargs):
+        raise RuntimeError(SECRET)
+
+    monkeypatch.setattr(pdf_route, "run_pdf_generator", boom)
+
+    response = client.post(
+        "/generatePDF",
+        json={"xml_b64": base64.b64encode(b"<Faktura/>").decode()},
+    )
+
+    assert response.status_code == 500
+    body = response.get_json()
+    assert body["code"] == 2399
+    assert body["status"] == "error"
+
+    raw = response.get_data(as_text=True)
+    assert SECRET not in raw
+    assert "RuntimeError" not in raw
+    assert "Traceback" not in raw
+
+
+def test_internal_keys_error_does_not_leak_exception_text(client, monkeypatch):
+    """Same for /get_pub_cert, which has its own generic handler."""
+    import routes.internal_keys as keys_route
+
+    SECRET = "/srv/secret/keystore/leaked-internal-detail"
+
+    def boom(*args, **kwargs):
+        raise RuntimeError(SECRET)
+
+    monkeypatch.setattr(keys_route, "get_or_create_key", boom)
+
+    response = client.post("/get_pub_cert", json={"sid": "PRB001"})
+
+    assert response.status_code == 500
+    raw = response.get_data(as_text=True)
+    assert SECRET not in raw
+    assert "RuntimeError" not in raw

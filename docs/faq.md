@@ -7,16 +7,16 @@
 1. [What is the recommended way to run the service in production?](#what-is-the-recommended-way-to-run-the-service-in-production)
 2. [How do I check which version is running?](#how-do-i-check-which-version-is-running)
 3. [Health response looks different from documentation](#health-response-looks-different-from-documentation)
-4. [Network flow — how does SAP connect to the API?](#network-flow--how-does-sap-connect-to-the-api)
+4. [Network flow - how does SAP connect to the API?](#network-flow---how-does-sap-connect-to-the-api)
 5. [Docker: starting the dev stack removes the prod container](#docker-starting-the-dev-stack-removes-the-prod-container)
 6. [Port 5000 already in use](#port-5000-already-in-use)
-7. [git pull says "divergent branches"](#git-pull-says-divergent-branches--what-do-i-do)
+7. [git pull says "divergent branches"](#git-pull-says-divergent-branches---what-do-i-do)
 8. [SQLite database locked during startup](#sqlite-database-locked-during-startup)
 9. [Node/PDF bridge not found](#nodepdf-bridge-not-found)
 10. [The service starts but `/get_pub_cert` or `/consume` returns an error](#the-service-starts-but-get_pub_cert-or-consume-returns-an-error)
 11. [`/generatePDF` rejects an invoice with code 2202](#generatepdf-rejects-an-invoice-with-code-2202)
-12. [RHEL — Docker repository blocked by firewall](#rhel--docker-repository-blocked-by-firewall)
-13. [Podman — `systemctl --user` fails with "No medium found"](#podman--systemctl---user-fails-with-no-medium-found)
+12. [RHEL - Docker repository blocked by firewall](#rhel---docker-repository-blocked-by-firewall)
+13. [Podman - `systemctl --user` fails with "No medium found"](#podman---systemctl---user-fails-with-no-medium-found)
 14. [Good practices](#good-practices)
 
 ---
@@ -25,7 +25,7 @@
 
 **Docker Compose is the recommended deployment method.** It guarantees an identical, reproducible environment on every machine regardless of the host OS configuration.
 
-The only configuration that should differ between environments is **environment variables** — port number, number of workers, paths to Node.js binaries, etc. These are set in the compose override files (`docker/docker-compose.prod.yml`, `docker/docker-compose.dev.yml`) or passed with `-e` flags. No source files should ever be modified on the server.
+The only configuration that should differ between environments is **environment variables** - port number, number of workers, paths to Node.js binaries, etc. These are set in the compose override files (`docker/docker-compose.prod.yml`, `docker/docker-compose.dev.yml`) or passed with `-e` flags. No source files should ever be modified on the server.
 
 ```
 What belongs on the server:
@@ -60,7 +60,7 @@ curl http://localhost:5001/health
 
 Response includes the version field:
 ```json
-{"status":"ok","service":"KSeF Integration API","version":"1.4.0"}
+{"status":"ok","service":"KSeF Integration API","version":"1.4.1"}
 ```
 
 ---
@@ -83,7 +83,7 @@ The service name was also changed from `KSeF RSA Encryptor` to `KSeF Integration
 
 ---
 
-## Network flow — how does SAP connect to the API?
+## Network flow - how does SAP connect to the API?
 
 **SAP systems initiate the HTTP connection.** The API does not call SAP back.
 
@@ -153,7 +153,7 @@ Unit encrypt_service.service could not be found.
 
 ---
 
-## git pull says "divergent branches" — what do I do?
+## git pull says "divergent branches" - what do I do?
 
 **Symptom:**
 ```
@@ -163,7 +163,7 @@ fatal: Need to specify how to reconcile divergent branches.
 
 **Cause:** The local `main` on the server has commits that differ from the remote. This usually happens when someone ran `git commit --amend`, `git rebase`, or a reset on the server, which rewrote commit history. Git now sees two separate lines of history even if commit messages look the same.
 
-**The server should never have local commits** — it only pulls code, it does not introduce changes. The correct fix is a hard reset to remote, not a merge or rebase.
+**The server should never have local commits** - it only pulls code, it does not introduce changes. The correct fix is a hard reset to remote, not a merge or rebase.
 
 **Fix:**
 
@@ -260,7 +260,7 @@ Check the Python version inside the container:
 docker exec ksef-encryptor python --version
 ```
 
-Python 3.10 is required. If the version is lower, rebuild the Docker image from the provided `Dockerfile` which uses `python:3.10-slim`.
+Python 3.10 or newer is required. The provided `Dockerfile` builds on `python:3.14-slim`, so rebuilding the image gives you a supported runtime.
 
 ---
 
@@ -272,26 +272,26 @@ Python 3.10 is required. If the version is lower, rebuild the Docker image from 
 ```
 
 Expected behaviour when the XML does not conform to a supported KSeF invoice schema
-(FA(1), FA(2), FA(3), FA_RR). The status is `400`: the generator read the document and
+(FA(1), FA(2), FA(3), FA_RR, PEF). The status is `400`: the generator read the document and
 rejected it, so the same request will fail again and should not be retried.
 
 Check that the XML really is a KSeF invoice and that its schema version is one the
-bundled generator supports — `pdf-generator/dist/` is a pinned build, so an invoice
+bundled generator supports - `pdf-generator/dist/` is a pinned build, so an invoice
 issued against a newer schema than the vendored generator will land here.
 
 Neighbouring codes worth telling apart:
 
-- `2201` — the document is not well-formed XML at all; `message` carries the parser's
+- `2201` - the document is not well-formed XML at all; `message` carries the parser's
   line and column.
-- `2200` — `xml_b64` decoded to nothing but whitespace.
-- `2301` — Node.js is missing or not executable. This one is **not** about your XML;
+- `2200` - `xml_b64` decoded to nothing but whitespace.
+- `2301` - Node.js is missing or not executable. This one is **not** about your XML;
   see the Node.js entry above.
 
 The full table is in [API reference](api.md#errors).
 
 ---
 
-## RHEL — Docker repository blocked by firewall
+## RHEL - Docker repository blocked by firewall
 
 **Symptom:** `curl` or `dnf` to `download.docker.com` times out during Docker CE installation.
 
@@ -306,18 +306,18 @@ loginctl enable-linger ksef
 
 `podman-docker` provides a `docker` CLI shim so existing `docker compose` commands work without changes.
 
-> Rootless Podman does not require adding the user to a `docker` group — it runs entirely in user space.
+> Rootless Podman does not require adding the user to a `docker` group - it runs entirely in user space.
 
 ---
 
-## Podman — `systemctl --user` fails with "No medium found"
+## Podman - `systemctl --user` fails with "No medium found"
 
 **Symptom:**
 ```
 Failed to connect to bus: No medium found
 ```
 
-**Cause:** The `ksef` user session was not fully initialized — D-Bus user session bus is not available when running via `sudo su - ksef` in some environments.
+**Cause:** The `ksef` user session was not fully initialized - D-Bus user session bus is not available when running via `sudo su - ksef` in some environments.
 
 **Workaround:** Set the runtime directory explicitly:
 ```bash
@@ -403,4 +403,4 @@ docker compose -p ksef-prod -f docker/docker-compose.yml -f docker/docker-compos
 ```
 
 **Do not use host-absolute paths for Node.js inside Docker.**
-Set `KSEF_NODE_BIN=node` and use relative paths for bridge and module — the container has its own `PATH` and its own filesystem.
+Set `KSEF_NODE_BIN=node` and use relative paths for bridge and module - the container has its own `PATH` and its own filesystem.

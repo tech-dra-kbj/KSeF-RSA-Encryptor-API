@@ -12,7 +12,7 @@ console.warn = _toStderr;
 console.info = _toStderr;
 console.debug = _toStderr;
 
-// FileReader is a browser API not available in Node.js — polyfill using File.text()
+// FileReader is a browser API not available in Node.js; polyfill using File.text()
 if (typeof globalThis.FileReader === 'undefined') {
   globalThis.FileReader = class FileReader {
     readAsText(blob) {
@@ -76,8 +76,10 @@ async function main() {
 
 main().catch((error) => {
   const errorMessage = error instanceof Error ? error.message : String(error);
-  // Marker lets the Python side pick the real cause out of stderr, which also
-  // carries i18next debug output from the PDF module (upstream sets debug: true).
+  // Marker lets the Python side pick the real cause out of stderr, which also carries
+  // whatever the PDF module writes to the console. Upstream turned i18next's own debug
+  // logging off in 1.1.39, but the redirect above stays: it is what keeps any future
+  // module output from corrupting the JSON this bridge writes to stdout.
   process.stderr.write(`\n${ERROR_MARKER}${errorMessage}\n`);
   process.exit(1);
 });

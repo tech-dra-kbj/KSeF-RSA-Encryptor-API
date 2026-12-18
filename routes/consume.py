@@ -86,7 +86,7 @@ def consume():
     except Exception as exc:
         logging.exception("consume error")
         return Response(
-            json.dumps({"error": str(exc)}),
+            json.dumps({"error": "Internal error."}),
             status=500,
             mimetype="application/json",
         )

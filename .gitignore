@@ -1,6 +1,7 @@
 .idea/
 .vscode/
 .venv/
+.local/
 venv/
 __pycache__/
 *.pyc
@@ -12,5 +13,4 @@ pytest_cache/
 FETCH_HEAD
 ksef-pdf-generator/
 
-# Image archives produced by docker/build-image.sh
 *.tar

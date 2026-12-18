@@ -1,6 +1,8 @@
 # API Endpoints Reference
 
-Interactive documentation: `http://localhost:5000/apidocs`
+Interactive documentation: `http://localhost:5000/apidocs`, mounted only when
+`ENABLE_APIDOCS` is set to an affirmative value (`1`, `true`, `yes`, `on`). It is off by
+default because neither the UI nor the spec is authenticated.
 
 ---
 
@@ -9,11 +11,11 @@ Interactive documentation: `http://localhost:5000/apidocs`
 Every `*_b64` field is decoded the same way across all endpoints:
 
 - **Line wrapping is accepted.** Whitespace, `\n` and `\r\n` are stripped before
-  decoding, so Base64 wrapped at 64 or 76 characters — what ABAP, OpenSSL and anything
-  that has passed through PEM produce — works unchanged.
+  decoding, so Base64 wrapped at 64 or 76 characters - what ABAP, OpenSSL and anything
+  that has passed through PEM produce - works unchanged.
 - **Anything else is rejected.** A character outside the Base64 alphabet fails the
   request instead of being silently dropped, so a payload corrupted in transit can
-  never be encrypted or signed as a shorter — or empty — value.
+  never be encrypted or signed as a shorter - or empty - value.
 
 ---
 
@@ -33,9 +35,9 @@ endpoint owns a numeric block whose `x99` is reserved for "unexpected".
 | Block | Endpoint | Documented under |
 |---|---|---|
 | `1xx` | `/encrypt` | [`POST /encrypt`](#post-encrypt) |
-| `21xx` – `23xx` | `/generatePDF` | [`POST /generatePDF`](#post-generatepdf) |
+| `21xx` - `23xx` | `/generatePDF` | [`POST /generatePDF`](#post-generatepdf) |
 
-Endpoints not listed above — `/sign_xml`, `/sign_link`, `/get_pub_cert`, `/consume` —
+Endpoints not listed above - `/sign_xml`, `/sign_link`, `/get_pub_cert`, `/consume` -
 do not carry a `code` yet. They return `{"error": "<message>"}` with an appropriate HTTP
 status, so branch on the status and treat the message as human-readable only. Blocks
 `3xx` and up are unallocated and reserved for them.
@@ -49,8 +51,8 @@ Returns service metadata and available endpoints.
 **Response:**
 ```json
 {
-  "service": "KSeF Integration API 1.4.0",
-  "docs": "/apidocs",
+  "service": "KSeF Integration API 1.4.1",
+  "docs": "/apidocs",          // null unless ENABLE_APIDOCS is set
   "health": "/health",
   "generate_pdf": "/generatePDF"
 }
@@ -67,7 +69,7 @@ Health check for monitoring and container probes.
 {
   "status": "ok",
   "service": "KSeF Integration API",
-  "version": "1.4.0"
+  "version": "1.4.1"
 }
 ```
 
@@ -106,7 +108,7 @@ Same envelope as [`/generatePDF`](#post-generatepdf), with the 1xx block:
 | `199` | `500` | Unexpected error |
 
 This endpoint predates the shared envelope and does not carry the deprecated `error`
-alias — it returns `status`, `code` and `message` only.
+alias - it returns `status`, `code` and `message` only.
 
 ---
 
@@ -161,7 +163,7 @@ The private key password may be given either way:
 | Field | Description |
 |---|---|
 | `key_password_b64` | Password as Base64(UTF-8). Takes precedence when both are present |
-| `key_password` | Password as plain UTF-8 text. **Accepted only by this endpoint** — `/sign_xml` takes `key_password_b64` exclusively |
+| `key_password` | Password as plain UTF-8 text. **Accepted only by this endpoint** - `/sign_xml` takes `key_password_b64` exclusively |
 
 **Response:**
 ```json
@@ -197,17 +199,17 @@ Renders an invoice PDF from XML using the Node.js bridge.
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `xml_b64` | string | **yes** | — | Invoice XML encoded as Base64 |
-| `response_type` | string | no | `base64` | `base64` — JSON with `pdf_b64`, `binary` — raw PDF |
-| `additional_data.nr_ksef` | string | no | — | KSeF number printed on the PDF |
-| `additional_data.ac_date` | string | no | — | Date the KSeF number was assigned, printed next to it |
-| `additional_data.qr_code` | string | no | — | QR code URL |
-| `additional_data.qr2_code` | string | no | — | Second QR code URL |
-| `additional_data.is_mobile` | bool | no | — | Mobile layout variant |
-| `additional_data.watermark` | string | no | — | Watermark text on every page (e.g. `KOPIA`, `ANULOWANA`) |
+| `xml_b64` | string | **yes** | - | Invoice XML encoded as Base64 |
+| `response_type` | string | no | `base64` | `base64` - JSON with `pdf_b64`, `binary` - raw PDF |
+| `additional_data.nr_ksef` | string | no | - | KSeF number printed on the PDF |
+| `additional_data.ac_date` | string | no | - | Date the KSeF number was assigned, printed next to it |
+| `additional_data.qr_code` | string | no | - | QR code URL |
+| `additional_data.qr2_code` | string | no | - | Second QR code URL |
+| `additional_data.is_mobile` | bool | no | - | Mobile layout variant |
+| `additional_data.watermark` | string | no | - | Watermark text on every page (e.g. `KOPIA`, `ANULOWANA`) |
 | `additional_data.language` | string | no | `pl` | PDF label language: `pl` or `en` (case-insensitive). See note below. |
 
-> **Note:** the Ministry publishes no official English wording for KSeF invoice field labels, so `language: en` uses this project's own translation, reviewed and corrected by a consultant. It is maintained in [`pdf-generator/i18n/en.json`](../pdf-generator/i18n/en.json) — see [Architecture](architecture.md#rebuilding-the-pdf-generator) before rebuilding the generator.
+> **Note:** the Ministry publishes no official English wording for KSeF invoice field labels, so `language: en` uses this project's own translation, reviewed and corrected by a consultant. It is maintained in [`pdf-generator/i18n/en.json`](../pdf-generator/i18n/en.json) - see [Architecture](architecture.md#rebuilding-the-pdf-generator) before rebuilding the generator.
 
 `response_type`: `base64` (default) or `binary`
 
@@ -249,7 +251,7 @@ must change and will fail again unchanged. `504` is worth retrying. `500` is wor
 retrying with backoff. The `code` exists so a caller can report *why* without parsing
 prose, and codes are never reused.
 
-#### `400` — the caller must fix the request
+#### `400` - the caller must fix the request
 
 Request validation (21xx):
 
@@ -269,10 +271,10 @@ XML payload (22xx):
 | Code | Cause |
 |---|---|
 | `2200` | Decoded content holds no XML |
-| `2201` | XML is not well-formed — `message` carries the parser's line and column |
-| `2202` | XML is not a recognised KSeF invoice document (FA(1), FA(2), FA(3), FA_RR) |
+| `2201` | XML is not well-formed - `message` carries the parser's line and column |
+| `2202` | XML is not a recognised KSeF invoice document (FA(1), FA(2), FA(3), FA_RR, PEF) |
 
-#### `500` / `504` — the service could not complete the request
+#### `500` / `504` - the service could not complete the request
 
 | Code | Status | Cause |
 |---|---|---|
@@ -331,6 +333,9 @@ Generates or retrieves an active RSA keypair and self-signed certificate for a g
 
 ## `POST /consume`
 
+> Currently unregistered pending further development. The route and its service layer are
+> intact, but the application does not mount it, so requests return 404.
+
 Secure encrypted tunnel. Accepts a CMS-wrapped payload, decrypts it, executes the inner request, and returns the result as plaintext or encrypted with the client's certificate.
 
 **Payload wrapping flow:**
@@ -354,7 +359,7 @@ Secure encrypted tunnel. Accepts a CMS-wrapped payload, decrypts it, executes th
 
 `reply_cert_pem_b64` is optional. When provided, the response is encrypted with the client's certificate.
 
-**Structure of the encrypted plaintext.** This is the JSON that `ciphertext_b64` must decrypt to — build it before encrypting:
+**Structure of the encrypted plaintext.** This is the JSON that `ciphertext_b64` must decrypt to - build it before encrypting:
 
 ```json
 {
@@ -368,7 +373,7 @@ Secure encrypted tunnel. Accepts a CMS-wrapped payload, decrypts it, executes th
 
 | Field | Description |
 |---|---|
-| `target` | Operation to run. **`/encrypt` is currently the only supported value** — anything else fails with `Dispatch error: Unknown target: ...` |
+| `target` | Operation to run. **`/encrypt` is currently the only supported value** - anything else fails with `Dispatch error: Unknown target: ...` |
 | `payload` | That operation's own fields. For `/encrypt`: `data_b64` and `cert_b64`, exactly as the plain endpoint takes them |
 
 The decrypted response is whatever that operation would have returned, e.g. `{"status":"ok","encrypted_b64":"..."}`.

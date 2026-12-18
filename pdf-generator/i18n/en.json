@@ -364,6 +364,8 @@
       "vatGroupMemberRecipient": "Member of the VAT group - recipient"
     }
   },
+  "noData": "No data",
+  "generatorName": " ksef-pdf-generator",
   "invoice": {
     "additionalInformation": {
       "additionalDescription": "Additional Description",
@@ -629,7 +631,10 @@
       "paymentMethod": "Payment method",
       "paymentMethod2": "Payment method: ",
       "paymentMethod3": "Method of payment: ",
-      "transfer": "Bank transfer"
+      "transfer": "Bank transfer",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "initEvent": "Initial event"
     },
     "qr1": {
       "description": "Can't scan the code from the image? Click the verification link and proceed to verify the invoice!",
@@ -914,7 +919,7 @@
       "sessionReferenceNumber": "Session reference number: ",
       "upoKsef": "Official confirmation of receipt of the KSeF electronic document",
       "upoPage": "UPO document page: ",
-      "upoPageTotal": "Total number of pages of the UPO document: ",
+      "upoPageTotal": "Total number of parts of the UPO document: ",
       "vendorNIP": "Seller's TIN (NIP)",
       "xsdFileLogicName": "The name of the logical structure XSD file for the uploaded document:",
       "nip": "TIN (NIP)"
@@ -927,14 +932,15 @@
   "pef": {
     "from": "from",
     "to": "to",
-    "after": "State before correction",
-    "before": "State after correction",
+    "before": "State before correction",
+    "after": "State after correction",
     "sum": "Total",
     "invoiceHeader": {
       "invoice": "INVOICE",
       "correctiveInvoice": "CORRECTION INVOICE",
       "documentCurrencyCode": "Invoice currency",
       "payableAmount": "Amount to be paid",
+      "settlementAmount": "Amount to be settled",
       "dueDate": "Due date",
       "buyerReference": "Buyer's reference",
       "issueDate": "Invoice issue date",

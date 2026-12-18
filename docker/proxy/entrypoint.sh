@@ -3,8 +3,8 @@
 #
 # Reuses whatever is already in the certificate directory and only generates a
 # self-signed CA plus server certificate when there is nothing usable there.
-# The directory is a mounted volume, so the material — in particular ca.crt,
-# which clients need in order to trust this service — is readable from the host
+# The directory is a mounted volume, so the material - in particular ca.crt,
+# which clients need in order to trust this service - is readable from the host
 # and survives redeploys.
 set -eu
 
@@ -125,17 +125,17 @@ if [ -f "${SRV_CRT}" ] && [ -f "${SRV_KEY}" ]; then
         log "Reusing existing certificate: ${SRV_CRT}"
         describe_cert "${SRV_CRT}"
     elif issued_by_our_ca; then
-        log "Existing certificate expired and was issued by the local CA — regenerating."
+        log "Existing certificate expired and was issued by the local CA - regenerating."
         generate_ca
         generate_server_cert
         describe_cert "${SRV_CRT}"
     else
         log "WARNING: ${SRV_CRT} has expired and was not issued by the local CA."
-        log "         Leaving it untouched — replace it with a valid certificate."
+        log "         Leaving it untouched - replace it with a valid certificate."
         describe_cert "${SRV_CRT}"
     fi
 else
-    log "No certificate in ${CERT_DIR} — provisioning a new one."
+    log "No certificate in ${CERT_DIR} - provisioning a new one."
     generate_ca
     generate_server_cert
     describe_cert "${SRV_CRT}"

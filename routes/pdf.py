@@ -117,6 +117,7 @@ def generate_pdf():
             logging.info("generate_pdf rejected request with code %s: %s", exc.code, exc.message)
         return _fail(exc)
 
-    except Exception as exc:
+    except Exception:
+        # Exception text can carry paths and library internals; it stays in the log.
         logging.exception("generate_pdf unexpected error")
-        return _error(UNEXPECTED, str(exc), 500)
+        return _error(UNEXPECTED, "Unexpected error while generating the PDF.", 500)

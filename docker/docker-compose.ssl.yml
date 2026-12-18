@@ -1,19 +1,17 @@
-# TLS termination for production — an additive overlay.
-#
-# Stacks on top of the existing files; it changes nothing in them, and the
-# application container keeps publishing its own port on the host:
+# TLS termination. Takes port 5000 off the host, so the only way in is TLS on 443.
 #
 #   docker compose -p ksef-prod \
 #     -f docker/docker-compose.yml \
 #     -f docker/docker-compose.prod.yml \
 #     -f docker/docker-compose.ssl.yml up -d
 #
-# Certificates are bind-mounted from docker/certs/ on the host. The proxy
-# generates a self-signed CA and server certificate on first start and reuses
-# them afterwards; drop your own server.crt/server.key in there to use those
-# instead. Clients must trust docker/certs/ca.crt.
+# Certificates come from docker/certs/; clients must trust ca.crt.
 
 services:
+  ksef-encryptor:
+    # Compose merges `ports`; !override replaces them, so 5000 stays off the host.
+    ports: !override []
+
   ksef-ssl-proxy:
     build:
       context: ./proxy
@@ -42,6 +40,11 @@ services:
       KSEF_SSL_CERT_DAYS: "${KSEF_SSL_CERT_DAYS:-825}"
     volumes:
       - ./certs:/etc/nginx/certs
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test:
         [

@@ -1,31 +1,34 @@
-# Upstream PDF generator source clone — build tool only.
-# The built output is vendored in pdf-generator/dist and copied from there.
-ksef-pdf-generator/
-
-# VCS / IDE
-.git/
-.gitignore
-.idea/
-.vscode/
-.mcp.json
-
-# Python runtime artifacts
-__pycache__/
-*.pyc
-.venv/
-venv/
-.pytest_cache/
-pytest_cache/
-
-# Runtime data — must never be baked into the image
+.local/
 instance/
 
-# Not needed at runtime.
-# NOTE: patterns are relative to the build context (the repository root),
-# not to this file's directory.
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+.claude/
+.mcp.json
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
 tests/
+requirements-dev.txt
+
 docs/
 *.md
+!README.md
+
 docker/
 setup-ssl.sh
 *.tar
+
+pdf-generator/ksef-pdf-generator/
+pdf-generator/i18n/

@@ -14,7 +14,7 @@ python encrypt_service.py
 ```
 
 Service: `http://localhost:5000`  
-Swagger UI: `http://localhost:5000/apidocs`
+Swagger UI: `http://localhost:5000/apidocs` (set `ENABLE_APIDOCS=1`; off by default)
 
 Node.js 20+ must be installed and `pdf-generator/dist/` must contain the visualizer bundle.
 
@@ -67,6 +67,47 @@ sudo systemctl enable ksef-encryptor.service
 sudo systemctl start ksef-encryptor.service
 sudo systemctl status ksef-encryptor.service
 ```
+
+---
+
+## Windows (native, no Docker)
+
+`gunicorn` requires `fcntl` and cannot run on Windows. The service ships **waitress**
+for this, a production WSGI server that runs natively on Windows, and
+`python encrypt_service.py` uses it automatically:
+
+```
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+
+set PORT=5000
+.venv\Scripts\python encrypt_service.py
+```
+
+Expect `Serving on http://0.0.0.0:5000 via waitress` in the log. Under NSSM, point the
+service at `.venv\Scripts\python.exe` with `encrypt_service.py` as the argument, or
+call `waitress-serve` directly:
+
+```
+.venv\Scripts\waitress-serve --listen=0.0.0.0:5000 encrypt_service:app
+```
+
+`THREADS` sets the waitress thread count (8 by default).
+
+**Do not set `FLASK_DEBUG`.** It starts Flask's development server with the Werkzeug
+interactive debugger, which serves `/console` and executes arbitrary Python on the
+host. It is for local work only, and the log warns when it is on. Confirm a production
+instance with:
+
+```
+curl -s -o nul -w "%{http_code}" http://localhost:5000/console
+```
+
+`404` is correct. `200` means the debugger is live and the process must be restarted
+without `FLASK_DEBUG`.
+
+Node.js 20+ must be on `PATH` for `/generatePDF`, and the Docker image ships 26; set `KSEF_NODE_BIN` to an absolute
+path if it is installed somewhere unusual.
 
 ---
 
@@ -141,7 +182,7 @@ docker compose -p ksef-dev down
 
 ---
 
-## Docker — offline deployment (no repo access)
+## Docker - offline deployment (no repo access)
 
 Build and export image as a tar archive:
 
@@ -163,7 +204,7 @@ docker compose -p ksef-prod -f docker/docker-compose.yml -f docker/docker-compos
 ## TLS (production)
 
 An optional third container terminates TLS in front of the API. It is an
-**additive overlay** — it changes nothing in the existing compose files, and the
+**additive overlay** - it changes nothing in the existing compose files, and the
 application container keeps publishing port 5000 on the host exactly as before.
 
 ```bash
@@ -192,7 +233,7 @@ docker/certs/
 
 On every subsequent start an existing `server.crt`/`server.key` pair is
 **reused**, never regenerated. To use a certificate from your own PKI instead,
-place it in that directory before the first start — the proxy detects it, leaves
+place it in that directory before the first start - the proxy detects it, leaves
 it alone, and does not create a CA. An expired certificate is renewed
 automatically only when the local CA issued it; anything else is left untouched
 with a warning, so a bring-your-own certificate is never silently replaced.
@@ -207,7 +248,7 @@ Set these before `up`, e.g. in a `.env` file next to the compose files:
 | Variable | Default | Description |
 |---|---|---|
 | `KSEF_SSL_DOMAIN` | `localhost` | Certificate CN and nginx `server_name`. Must match the name clients use. |
-| `KSEF_SSL_DNS` | — | Extra DNS names for the SAN, comma-separated |
+| `KSEF_SSL_DNS` | - | Extra DNS names for the SAN, comma-separated |
 | `KSEF_SSL_IPS` | `127.0.0.1` | IP addresses for the SAN, comma-separated |
 | `KSEF_SSL_PROTOCOLS` | `TLSv1.2 TLSv1.3` | Set to `TLSv1.2` to pin that version exclusively |
 | `KSEF_SSL_CIPHERS` | see below | TLS 1.2 cipher list; empty means the built-in default |
@@ -233,7 +274,7 @@ clients that already trust the CA need no update.
 
 TLS 1.2 is the primary target. TLS 1.3 stays enabled because a 1.2-only client
 simply negotiates down; TLS 1.0 and 1.1 are refused. `ssl_ciphers` applies to
-**TLS 1.2 and below only** — TLS 1.3 suites are fixed by OpenSSL and cannot be
+**TLS 1.2 and below only** - TLS 1.3 suites are fixed by OpenSSL and cannot be
 configured there. The default list is ECDHE-only (forward secrecy throughout)
 and ends with CBC-SHA suites for older Java/SAP stacks that offer no AEAD suite:
 

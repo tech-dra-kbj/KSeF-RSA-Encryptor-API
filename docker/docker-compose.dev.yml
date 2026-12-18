@@ -7,3 +7,5 @@ services:
     environment:
       WORKERS: "2"
       THREADS: "2"
+      # Swagger on dev only. Unauthenticated, so prod leaves it unset.
+      ENABLE_APIDOCS: "1"

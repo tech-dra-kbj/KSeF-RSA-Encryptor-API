@@ -10,8 +10,11 @@ export declare function normalizeCurrencySeparator(value: string | number | unde
 export declare function replaceDotWithCommaIfNeeded(value: string | number | undefined): string;
 export declare function hasValue(value: FP | string | number | undefined | null, zeroValidator?: boolean): boolean;
 export declare function getValue(value: FP | string | number | undefined): string | number | undefined;
+export declare function getStrippedValue(value: FP | string | undefined): string | undefined;
 export declare function getNumber(value: FP | string | number | undefined): number;
-export declare function getNumberRounded(value: FP | string | number | undefined): number;
+export declare function getNumberToString(value: FP | string | number | undefined): string;
+export declare function toBigInt(value: FP | string | number | undefined): bigint;
+export declare function formatBigInt(value: bigint): string;
 export declare function createLabelTextArray(data: CreateLabelTextData[]): Content[];
 export declare function addThousandSeparator(value: string, thousandSeparator?: string, decimalSeparator?: string): string;
 export declare function createLabelText(label: string, value: FP | string | number | undefined | null, formatTyp?: FormatTyp | FormatTyp[], style?: Style): Content[];

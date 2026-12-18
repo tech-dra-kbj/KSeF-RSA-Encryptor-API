@@ -54,7 +54,7 @@ if [[ "$TYPE" == "docker" ]]; then
     echo "  docker compose -f docker/docker-compose.yml -f docker/docker-compose.prod.yml up -d"
     exit 1
   fi
-  echo "  Docker container on :${PORT} — OK"
+  echo "  Docker container on :${PORT} - OK"
 
 elif [[ "$TYPE" == "systemd" ]]; then
   if ! systemctl is-active --quiet ksef-encryptor.service; then
@@ -62,7 +62,7 @@ elif [[ "$TYPE" == "systemd" ]]; then
     echo "Start it with: sudo systemctl start ksef-encryptor.service"
     exit 1
   fi
-  echo "  systemd service ksef-encryptor.service — OK"
+  echo "  systemd service ksef-encryptor.service - OK"
 
 else
   echo "ERROR: --type must be 'docker' or 'systemd'"
@@ -108,6 +108,6 @@ echo "  Service : https://${DOMAIN}"
 echo "  Type    : ${TYPE}"
 echo "  Backend : localhost:${PORT}"
 echo ""
-echo "Auto-renewal via systemd timer — verify with:"
+echo "Auto-renewal via systemd timer - verify with:"
 echo "  systemctl status certbot.timer"
 echo "  certbot renew --dry-run"

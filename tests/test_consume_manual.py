@@ -35,7 +35,7 @@ def main():
     print("Generated SAP RSA keypair + certificate")
 
     # =========================================================
-    # STEP 1 — GET SERVER CERTIFICATE
+    # STEP 1: GET SERVER CERTIFICATE
     # =========================================================
 
     resp = requests.post(f"{BASE_URL}/get_pub_cert", json={"sid": SID}, timeout=30)
@@ -52,7 +52,7 @@ def main():
     server_cert_pem = base64.b64decode(cert_data["public_cert_pem_b64"])
 
     # =========================================================
-    # STEP 2 — BUILD INTERNAL PAYLOAD
+    # STEP 2: BUILD INTERNAL PAYLOAD
     # =========================================================
 
     internal_payload = {
@@ -69,7 +69,7 @@ def main():
     print(json.dumps(internal_payload, indent=2))
 
     # =========================================================
-    # STEP 3 — HYBRID ENCRYPTION (CMS + AES-CBC)
+    # STEP 3: HYBRID ENCRYPTION (CMS + AES-CBC)
     # =========================================================
 
     aes_key = os.urandom(32)
@@ -81,7 +81,7 @@ def main():
     print("\nPayload encrypted (CMS envelope + AES-256-CBC)")
 
     # =========================================================
-    # STEP 4 — CALL /consume
+    # STEP 4: CALL /consume
     # =========================================================
 
     consume_payload = {
@@ -102,7 +102,7 @@ def main():
     reply = consume_response["reply"]
 
     # =========================================================
-    # STEP 5 — DECRYPT SERVER RESPONSE (CMS + AES-CBC)
+    # STEP 5: DECRYPT SERVER RESPONSE (CMS + AES-CBC)
     # =========================================================
 
     reply_enveloped_der = base64.b64decode(reply["enc_key_b64"])

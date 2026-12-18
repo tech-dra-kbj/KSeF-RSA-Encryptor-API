@@ -43,10 +43,10 @@ def get_pub_cert():
             mimetype="application/json",
         )
 
-    except Exception as exc:
+    except Exception:
         logging.exception("get_pub_cert error")
         return Response(
-            json.dumps({"error": str(exc)}),
+            json.dumps({"error": "Internal error."}),
             status=500,
             mimetype="application/json",
         )

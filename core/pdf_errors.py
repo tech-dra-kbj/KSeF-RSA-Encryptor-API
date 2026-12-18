@@ -13,7 +13,7 @@ The split matters more than the numbers: a consumer decides whether to retry fro
 the status class alone, and reads `code` only to report *why* without parsing prose.
 """
 
-# 21xx — request validation
+# 21xx: request validation
 BODY_NOT_OBJECT = 2100
 BODY_NOT_JSON = 2101
 XML_B64_MISSING = 2102
@@ -23,12 +23,12 @@ RESPONSE_TYPE_INVALID = 2105
 ADDITIONAL_DATA_NOT_OBJECT = 2106
 LANGUAGE_UNSUPPORTED = 2107
 
-# 22xx — XML payload
+# 22xx: XML payload
 XML_EMPTY = 2200
 XML_MALFORMED = 2201
 XML_SCHEMA_UNSUPPORTED = 2202
 
-# 23xx — service faults
+# 23xx: service faults
 GENERATOR_TIMEOUT = 2300
 GENERATOR_UNAVAILABLE = 2301
 GENERATOR_BAD_RESPONSE = 2302
@@ -47,14 +47,14 @@ class PdfError(Exception):
 
 
 class PdfRequestError(PdfError):
-    """Caller's fault — deterministic, retrying the same request cannot help."""
+    """Caller's fault: deterministic, retrying the same request cannot help."""
 
     def __init__(self, code: int, message: str):
         super().__init__(code, message, 400)
 
 
 class PdfServiceError(PdfError):
-    """Our fault — the same request may succeed later."""
+    """Our fault: the same request may succeed later."""
 
     def __init__(self, code: int, message: str, status: int = 500):
         super().__init__(code, message, status)

@@ -1,13 +1,10 @@
-# Project name is pinned so the stack keeps one identity no matter which
-# directory compose is invoked from. Override with `-p` when running several
-# environments side by side (see docs/deployment.md).
+# Pinned so the stack keeps one identity whatever directory compose runs from.
 name: ksef-integration-api
 
 services:
   ksef-encryptor:
     build:
-      # Build context is the repository root; paths inside the Dockerfile are
-      # relative to it. Compose resolves this against THIS file's directory.
+      # Repository root; resolved against this file's directory.
       context: ..
       dockerfile: docker/Dockerfile
     environment:
@@ -18,6 +15,15 @@ services:
       KSEF_PDF_BRIDGE_PATH: "./pdf_generator_bridge.mjs"
       KSEF_PDF_MODULE_PATH: "./pdf-generator/dist/ksef-fe-invoice-converter.js"
       KSEF_PDF_TIMEOUT_SECONDS: "60"
+    volumes:
+      # keys.db lives here; without a volume it is discarded with the container.
+      - ksef-instance:/app/instance
+    logging:
+      # json-file grows without bound by default.
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test:
         [
@@ -31,3 +37,6 @@ services:
       retries: 3
       start_period: 20s
     restart: unless-stopped
+
+volumes:
+  ksef-instance:

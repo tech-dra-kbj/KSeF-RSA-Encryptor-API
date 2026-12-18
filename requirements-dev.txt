@@ -1,0 +1,6 @@
+# Test-only dependencies. Deliberately not in requirements.txt: the production image
+# installs that file, and a test runner has no business being in a deployed container
+# where every vulnerability scan and SBOM will report it.
+-r requirements.txt
+
+pytest
